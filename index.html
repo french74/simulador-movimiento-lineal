@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Simulador MRU - Carro</title>
+<style>
+    body {
+        text-align:center; 
+        background:#222; 
+        color:white; 
+        font-family: Arial, sans-serif;
+    }
+    #datos {
+        background: rgba(255,255,255,0.1); 
+        padding: 10px; 
+        border-radius: 10px; 
+        display: inline-block;
+        margin-bottom: 10px;
+        font-family: Arial, sans-serif;
+    }
+    #datos p {
+        display: inline-block;
+        margin: 0 20px; /* espacio entre datos */
+    }
+</style>
+</head>
+
+<body>
+
+<h1>Simulador MRU - Carro en Carretera</h1>
+
+<!-- Panel de controles -->
+<div style="margin-bottom:15px;">
+    Velocidad (m/s): 
+    <input type="number" id="velocidad" value="3" step="0.5" style="width:60px;">
+    <br><br>
+    Posición:
+    <input type="range" id="slider" min="-20" max="20" step="0.1" value="0" style="width:500px;">
+</div>
+
+<!-- Panel de datos horizontal -->
+<div id="datos">
+    <p id="posicion">Posición: 0 m</p>
+    <p id="tiempo">Tiempo: 0 s</p>
+    <p id="vel_mostrar">Velocidad: 3 m/s</p>
+</div>
+
+<!-- Canvas -->
+<canvas id="canvas" width="1200" height="600" style="background:#444;"></canvas>
+
+<script>
+let canvas = document.getElementById("canvas");
+let ctx = canvas.getContext("2d");
+
+let carro = new Image();
+carro.src = "carro.png";
+
+let fondo = new Image();
+fondo.src = "carretera.jpg";
+
+let slider = document.getElementById("slider");
+let velocidadInput = document.getElementById("velocidad");
+
+let carroCargado = false;
+let fondoCargado = false;
+
+// Guardar datos
+let datosRegistro = [];
+
+// Carga de imágenes
+carro.onload = function() {
+    console.log("Carro cargado ✅");
+    carroCargado = true;
+    if(fondoCargado) dibujar();
+};
+carro.onerror = function() { console.log("Error cargando carro ❌"); };
+
+fondo.onload = function() {
+    console.log("Fondo cargado ✅");
+    fondoCargado = true;
+    if(carroCargado) dibujar();
+};
+fondo.onerror = function() { console.log("Error cargando fondo ❌"); };
+
+// Función para dibujar
+function dibujar(){
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Dibujar fondo
+    ctx.drawImage(fondo, 0, 0, canvas.width, canvas.height);
+
+    // Valores de slider y velocidad
+    let sliderValue = parseFloat(slider.value);
+    let velocidad = parseFloat(velocidadInput.value);
+
+    let centro = canvas.width / 2; 
+
+    // Agrandar carro 1.5 veces
+    let escala = 1.5;
+    let anchoCarro = carro.width / 2 * escala;
+    let altoCarro = carro.height / 2 * escala;
+
+    // Posición central del carro
+    let posX = centro + sliderValue * 25;
+
+    // Posición real respecto al centro del canvas
+    let posicionReal = posX - centro;
+    let tiempo = velocidad !== 0 ? posicionReal / velocidad : 0;
+
+    // Actualizar panel horizontal
+    document.getElementById("posicion").innerText = "Posición: " + posicionReal.toFixed(2) + " m";
+    document.getElementById("tiempo").innerText = "Tiempo: " + tiempo.toFixed(2) + " s";
+    document.getElementById("vel_mostrar").innerText = "Velocidad: " + velocidad.toFixed(2) + " m/s";
+
+    // Guardar datos
+    datosRegistro.push({posicion: posicionReal.toFixed(2), tiempo: tiempo.toFixed(2), velocidad: velocidad.toFixed(2)});
+
+    // Ajuste vertical: 200 px antes - 50 px para subir 5 cm => 150 px
+    let desplazamientoY = 150; 
+
+    // Dibujar carro centrado con ajuste vertical
+    ctx.drawImage(carro, posX - anchoCarro/2, 300 - altoCarro/2 + desplazamientoY, anchoCarro, altoCarro);
+}
+
+// Dibujar al mover slider o cambiar velocidad
+slider.oninput = dibujar;
+velocidadInput.oninput = dibujar;
+
+</script>
+
+</body>
+</html>
